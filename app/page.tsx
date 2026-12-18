@@ -1,7 +1,8 @@
 "use client";
 
 import { ConflictsPanel } from "@/components/conflicts-panel";
-import { RosterGrid } from "@/components/roster-grid";
+import { LeavePanel } from "@/components/leave-panel";
+import { RosterViews } from "@/components/roster-views";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useRoster } from "@/lib/store";
@@ -40,8 +41,9 @@ export default function Home() {
         <Badge variant="outline">{warnings} warnings</Badge>
       </div>
 
-      <RosterGrid employees={data.employees} />
+      <RosterViews />
       <ConflictsPanel />
+      <LeavePanel />
     </main>
   );
 }

@@ -245,3 +245,30 @@ export function validateRoster(data: AppData, roster: Roster, month: string): Co
     (a, b) => (a.severity === b.severity ? 0 : a.severity === "error" ? -1 : 1) || (a.date ?? "").localeCompare(b.date ?? ""),
   );
 }
+// Find another day in the same 7-day block where this employee can be off without dropping any process below its requirement
+export function findSafeOffDay(
+  data: AppData,
+  roster: Roster,
+  month: string,
+  employeeId: string,
+  date: string,
+): string | null {
+  const dates = monthDates(month);
+  const holidays = new Set(data.holidays.map((h) => h.date));
+  const { byProcess, byEmployee } = buildIndex(data);
+  const procById = new Map(data.processes.map((p) => [p.id, p]));
+  const start = Math.floor(dates.indexOf(date) / 7) * 7;
+
+  for (const x of dates.slice(start, start + 7)) {
+    if (x === date || (roster[employeeId]?.[x] ?? "WORK") !== "WORK") continue;
+    const safe = (byEmployee.get(employeeId) ?? []).every((pid) => {
+      const need = requiredStaff(procById.get(pid)!, x, holidays);
+      const others = (byProcess.get(pid) ?? []).filter(
+        (id) => id !== employeeId && (roster[id]?.[x] ?? "WORK") === "WORK",
+      ).length;
+      return need === 0 || others >= need;
+    });
+    if (safe) return x;
+  }
+  return null;
+}

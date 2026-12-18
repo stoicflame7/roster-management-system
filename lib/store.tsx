@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { seedData } from "./seed";
-import { applyLeaves, generateRoster, monthDates, validateRoster, type Conflict } from "./engine";
+import { applyLeaves, findSafeOffDay, generateRoster, monthDates, validateRoster, type Conflict } from "./engine";
 import type { AppData, DayStatus, Roster } from "./types";
 
 const KEY = "roster-app-v1";
@@ -18,6 +18,8 @@ type Store = {
   setCell: (employeeId: string, date: string, status: DayStatus) => void;
   updateData: (fn: (d: AppData) => AppData) => void;
   reset: () => void;
+  moveWeeklyOff: (employeeId: string, date: string) => string | null;
+  addBackup: (employeeId: string, processId: string) => void;
 };
 
 // Keep the roster in step with the data: new employees get a row, removed leaves free the day
@@ -92,6 +94,18 @@ export function RosterProvider({ children }: { children: ReactNode }) {
       setMonthState(DEFAULT_MONTH);
       setRoster(generateRoster(seedData, DEFAULT_MONTH));
     },
+    moveWeeklyOff: (employeeId, date) => {
+      const to = findSafeOffDay(data, roster, month, employeeId, date);
+      if (to) {
+        setRoster((r) => ({ ...r, [employeeId]: { ...r[employeeId], [date]: "WORK", [to]: "WEEKLY_OFF" } }));
+      }
+      return to;
+    },
+    addBackup: (employeeId, processId) =>
+      store.updateData((d) => ({
+        ...d,
+        assignments: [...d.assignments, { id: `a${Date.now()}`, employeeId, processId, role: "backup" }],
+      })),
   };
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;

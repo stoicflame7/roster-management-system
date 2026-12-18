@@ -2,6 +2,7 @@
 
 import { ConflictsPanel } from "@/components/conflicts-panel";
 import { LeavePanel } from "@/components/leave-panel";
+import { ManagePanel } from "@/components/manage-panel";
 import { RosterViews } from "@/components/roster-views";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -44,6 +45,7 @@ export default function Home() {
       <RosterViews />
       <ConflictsPanel />
       <LeavePanel />
+      <ManagePanel />
     </main>
   );
 }

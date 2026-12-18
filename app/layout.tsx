@@ -1,3 +1,6 @@
+import { AuthProvider } from "@/lib/auth";
+import { AuthGate } from "@/components/auth-gate";
+import { AppShell } from "@/components/app-shell";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -13,10 +16,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html suppressHydrationWarning lang="en">
+      <head><script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}` }} /></head>
       <body className={`${inter.className} antialiased`}>
         <TooltipProvider>
-          <RosterProvider>{children}</RosterProvider>
+          <RosterProvider><AuthProvider><AuthGate><AppShell>{children}</AppShell></AuthGate></AuthProvider></RosterProvider>
         </TooltipProvider>
       </body>
     </html>
